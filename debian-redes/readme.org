@@ -1,0 +1,101 @@
+#+title: debian-redes
+#+startup: overview
+
+* Descripción
+
+Imagen basada en =debian:bookworm-slim= con utilidades básicas de
+monitorización, diagnóstico y configuración de redes.
+
+Su objetivo es servir como:
+
+- *Cliente de pruebas*: ejecutar desde ella =ping=, =curl=, =dig=, =nc=, etc.
+- *Router*: reenviar tráfico entre redes de Docker con =ip_forward=.
+- *Firewall*: aplicar reglas con =iptables= o =nft=.
+
+* Herramientas incluidas
+
+| Área              | Comandos / paquetes                                            |
+|-------------------+----------------------------------------------------------------|
+| Captura           | =tcpdump=, =nmap=, =iftop=, =nethogs=                          |
+| Firewall          | =iptables=, =nft=, =conntrack=                                 |
+| Direcciones       | =ip=, =ifconfig=, =netstat=, =route=, =arp=, =arping=          |
+| Diagnóstico       | =ping=, =tracepath=, =traceroute=, =mtr=, =fping=              |
+| DNS               | =dig=, =nslookup=, =host=, =drill=, =whois=                    |
+| Puertos / tráfico | =nc=, =socat=, =telnet=, =iperf3=, =curl=, =wget=              |
+| Utilidades        | =jq=, =less=, =nano=, =vim=, =rsync=, =ssh=, =ps=, =top=       |
+
+=tracert= no existe como comando nativo en Linux; la imagen incluye un alias
+global a =traceroute=.
+
+* Construcción
+
+Desde la raíz del repositorio:
+
+#+begin_src sh
+make build-debian-redes
+#+end_src
+
+El resultado se etiqueta como =debian-redes:latest= y como
+=ghcr.io/<propietario>/<repositorio>/debian-redes:latest=.
+
+También se puede construir directamente:
+
+#+begin_src sh
+docker build -f debian-redes/Dockerfile -t debian-redes:latest .
+#+end_src
+
+* Uso
+
+Cliente interactivo:
+
+#+begin_src sh
+docker run --rm -it --cap-add=NET_ADMIN --cap-add=NET_RAW \
+  --name cliente-redes debian-redes:latest
+#+end_src
+
+Dentro del contenedor:
+
+#+begin_src sh
+ping -c 4 8.8.8.8
+dig example.com
+tcpdump -i eth0 -nn
+iptables -L -n -v
+#+end_src
+
+Router entre dos redes:
+
+#+begin_src sh
+docker network create red-a
+docker network create red-b
+
+docker run --rm -it --name router \
+  --cap-add=NET_ADMIN --cap-add=NET_RAW \
+  --sysctl net.ipv4.ip_forward=1 \
+  --network red-a debian-redes:latest
+#+end_src
+
+Para conectarlo también a =red-b=:
+
+#+begin_src sh
+docker network connect red-b router
+docker exec router ip addr
+docker exec router iptables -t nat -A POSTROUTING -o eth1 -j MASQUERADE
+#+end_src
+
+Firewall:
+
+#+begin_src sh
+docker run --rm -it --cap-add=NET_ADMIN --cap-add=NET_RAW debian-redes:latest
+iptables -A INPUT -p tcp --dport 22 -j ACCEPT
+iptables -A INPUT -j DROP
+iptables -L -n -v --line-numbers
+#+end_src
+
+* Notas
+
+- Los cambios de red (=ip addr add=, =iptables=, etc.) se pierden al destruir
+  el contenedor. Para conservarlos, crea una imagen derivada o monta un script
+  de arranque.
+- =tcpdump= y =mtr= pueden necesitar =--cap-add=NET_RAW= o ejecutarse como
+  =root= dentro del contenedor.
+- El contenedor arranca =/bin/bash= por defecto.

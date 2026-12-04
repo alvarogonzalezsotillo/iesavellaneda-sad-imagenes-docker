@@ -1,0 +1,8 @@
+.git
+.gitignore
+.agent-shell
+.github
+**/readme.org
+README.org
+inicio.org
+Makefile

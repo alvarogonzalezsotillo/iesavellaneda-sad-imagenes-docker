@@ -1,0 +1,163 @@
+#+title: Imágenes Docker de redes
+#+author: IES Avellaneda - SAD
+#+startup: overview
+
+* Descripción
+
+Colección de imágenes de Docker pensadas para las prácticas de redes. Cada
+imagen vive en su propio directorio, con un =readme.org= que describe su
+contenido y su uso.
+
+Las imágenes se publican en *GitHub Container Registry* (=ghcr.io=) y se
+construyen desde un =Makefile= común en la raíz del repositorio.
+
+* Imágenes
+
+| Imagen           | Base                | Puerto | Para qué sirve                                      |
+|------------------+---------------------+--------+-----------------------------------------------------|
+| =debian-redes=   | =debian:bookworm-slim= | -   | Cliente de pruebas, router y firewall               |
+| =mariadb-redes=  | =mariadb:11.4=      | 3306   | Servidor MariaDB con las mismas utilidades de red   |
+| =squid-redes=    | =debian:bookworm-slim= | 3128 | Proxy Squid con las mismas utilidades de red        |
+
+* Requisitos
+
+- Docker (o un motor compatible).
+- GNU Make.
+- [[https://cli.github.com/][GitHub CLI]] (=gh=) autenticado, para publicar en el registro.
+- Permiso para escribir paquetes en GitHub. Si el token de =gh= no tiene los
+  permisos necesarios, ejecuta:
+
+  #+begin_src sh
+  gh auth refresh -h github.com -s write:packages,read:packages
+  #+end_src
+
+* Construcción
+
+Construir todas las imágenes:
+
+#+begin_src sh
+make
+#+end_src
+
+Construir una sola imagen:
+
+#+begin_src sh
+make build-debian-redes
+make build-mariadb-redes
+make build-squid-redes
+#+end_src
+
+Ver los nombres completos que tendrán las imágenes en el registro:
+
+#+begin_src sh
+make images
+#+end_src
+
+El =Makefile= deduce =<propietario>/<repositorio>= del remoto de git
+(=github= por defecto) y usa el registro =ghcr.io=. Se puede cambiar sin
+editar el archivo:
+
+#+begin_src sh
+make IMAGE_NAMESPACE=otro-usuario/otro-repo TAG=2026-12-04 build
+#+end_src
+
+El motor de contenedores es =docker= por defecto, pero se puede cambiar (por
+ejemplo, si se usa Podman):
+
+#+begin_src sh
+make DOCKER=podman build
+#+end_src
+
+* Publicación en GitHub Container Registry
+
+El comando =gh= no tiene un subcomando para subir imágenes al registro; lo que
+hace el =Makefile= es usar la sesión de =gh= para autenticar Docker contra
+=ghcr.io= y después subir las imágenes con =docker push=. El flujo completo es:
+
+#+begin_src sh
+make login     # docker login ghcr.io usando el token de gh
+make publish   # construye y sube todas las imágenes
+#+end_src
+
+O directamente:
+
+#+begin_src sh
+make publish
+#+end_src
+
+Los nombres publicados son:
+
+#+begin_src text
+ghcr.io/<propietario>/<repositorio>/debian-redes:<tag>
+ghcr.io/<propietario>/<repositorio>/mariadb-redes:<tag>
+ghcr.io/<propietario>/<repositorio>/squid-redes:<tag>
+#+end_src
+
+Por defecto =<tag>= es =latest=. Para publicar una versión concreta:
+
+#+begin_src sh
+make TAG=2026-12-04 publish
+#+end_src
+
+La primera vez que se sube un paquete, GitHub lo crea como *privado*. Si las
+imágenes deben ser públicas, cambia la visibilidad del paquete desde la web de
+GitHub: /Packages → nombre del paquete → Package settings → Danger Zone/.
+
+* Uso rápido
+
+#+begin_src sh
+# Cliente de redes interactivo
+docker run --rm -it --cap-add=NET_ADMIN --cap-add=NET_RAW debian-redes:latest
+
+# Servidor MariaDB
+docker run --rm -d --name mariadb-redes \
+  -e MARIADB_ROOT_PASSWORD=secreto \
+  -p 3306:3306 mariadb-redes:latest
+
+# Proxy Squid
+docker run --rm -d --name squid-redes -p 3128:3128 squid-redes:latest
+curl -x http://127.0.0.1:3128 http://example.com/
+#+end_src
+
+* Capacidades y seguridad
+
+- =iptables=, =nft=, =tcpdump= y =mtr= necesitan capacidades adicionales.
+  Añade =--cap-add=NET_ADMIN= y/o =--cap-add=NET_RAW= al ejecutar el contenedor.
+- Para usar una imagen como router hace falta habilitar el reenvío de paquetes:
+
+  #+begin_src sh
+  docker run --rm -it --cap-add=NET_ADMIN --cap-add=NET_RAW \
+    --sysctl net.ipv4.ip_forward=1 debian-redes:latest
+  #+end_src
+
+- Estas imágenes están pensadas para laboratorios y pruebas. Revisa la
+  configuración (por ejemplo, las ACL de Squid) antes de usarlas en entornos
+  reales.
+
+* Estructura del repositorio
+
+#+begin_src text
+.
+├── Makefile
+├── README.org
+├── inicio.org
+├── scripts/
+│   ├── install-network-tools.sh   # utilidades comunes de red
+│   └── squid-entrypoint.sh        # arranque de Squid
+├── debian-redes/
+│   ├── Dockerfile
+│   └── readme.org
+├── mariadb-redes/
+│   ├── Dockerfile
+│   └── readme.org
+└── squid-redes/
+    ├── Dockerfile
+    ├── squid.conf
+    └── readme.org
+#+end_src
+
+* Limpieza
+
+#+begin_src sh
+make clean
+#+end_src

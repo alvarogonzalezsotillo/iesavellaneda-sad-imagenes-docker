@@ -1,0 +1,114 @@
+#+title: mariadb-redes
+#+startup: overview
+
+* Descripción
+
+Imagen basada en el servidor oficial =mariadb:11.4= a la que se añaden las
+mismas utilidades de red que =debian-redes=.
+
+Sirve para montar un servidor de base de datos en las prácticas y, al mismo
+tiempo, poder diagnosticar la red desde el propio contenedor (=ping=, =dig=,
+=tcpdump=, =nc=, etc.).
+
+* Herramientas de red
+
+Incluye, entre otras:
+
+- =tcpdump=, =nmap=, =iftop=, =nethogs=
+- =iptables=, =nft=, =conntrack=
+- =ip=, =ifconfig=, =netstat=, =arping=
+- =ping=, =tracepath=, =traceroute=, =mtr=, =fping=
+- =dig=, =nslookup=, =host=, =drill=, =whois=
+- =nc=, =socat=, =telnet=, =iperf3=, =curl=, =wget=
+- =jq=, =less=, =nano=, =vim=, =rsync=, =ssh=, =ps=, =top=
+
+* Construcción
+
+Desde la raíz del repositorio:
+
+#+begin_src sh
+make build-mariadb-redes
+#+end_src
+
+El resultado se etiqueta como =mariadb-redes:latest= y como
+=ghcr.io/<propietario>/<repositorio>/mariadb-redes:latest=.
+
+* Uso
+
+Arrancar el servidor:
+
+#+begin_src sh
+docker run --rm -d --name mariadb-redes \
+  -e MARIADB_ROOT_PASSWORD=secreto \
+  -p 3306:3306 \
+  mariadb-redes:latest
+#+end_src
+
+Comprobar que responde:
+
+#+begin_src sh
+docker exec -it mariadb-redes mariadb -uroot -psecreto -e 'SELECT VERSION();'
+#+end_src
+
+Con una base de datos y un usuario creados al arrancar:
+
+#+begin_src sh
+docker run --rm -d --name mariadb-redes \
+  -e MARIADB_ROOT_PASSWORD=secreto \
+  -e MARIADB_DATABASE=practicas \
+  -e MARIADB_USER=alumno \
+  -e MARIADB_PASSWORD=alumno \
+  -p 3306:3306 \
+  mariadb-redes:latest
+#+end_src
+
+Persistencia de datos:
+
+#+begin_src sh
+docker run --rm -d --name mariadb-redes \
+  -e MARIADB_ROOT_PASSWORD=secreto \
+  -v mariadb-datos:/var/lib/mysql \
+  -p 3306:3306 \
+  mariadb-redes:latest
+#+end_src
+
+Scripts de inicialización (se ejecutan solo si la base de datos está vacía):
+
+#+begin_src sh
+docker run --rm -d --name mariadb-redes \
+  -e MARIADB_ROOT_PASSWORD=secreto \
+  -v "$PWD/init:/docker-entrypoint-initdb.d:ro" \
+  mariadb-redes:latest
+#+end_src
+
+* Variables de entorno
+
+Se mantienen las variables de la imagen oficial de MariaDB. Las más usadas:
+
+| Variable                 | Descripción                                      |
+|--------------------------+--------------------------------------------------|
+| =MARIADB_ROOT_PASSWORD=  | Contraseña del usuario =root=                    |
+| =MARIADB_DATABASE=       | Base de datos que se crea al inicializar         |
+| =MARIADB_USER=           | Usuario adicional que se crea                    |
+| =MARIADB_PASSWORD=       | Contraseña de =MARIADB_USER=                     |
+| =MARIADB_ALLOW_EMPTY_ROOT_PASSWORD= | Permite =root= sin contraseña (solo pruebas) |
+
+* Diagnóstico de red
+
+Al estar basada en MariaDB, el contenedor conserva el =ENTRYPOINT= oficial
+(=docker-entrypoint.sh=) y arranca =mariadbd=. Las herramientas de red se
+pueden usar con =docker exec=:
+
+#+begin_src sh
+docker exec -it mariadb-redes ping -c 4 8.8.8.8
+docker exec -it mariadb-redes dig example.com
+docker exec -it mariadb-redes tcpdump -i eth0 -nn port 3306
+#+end_src
+
+* Notas
+
+- =tcpdump= y =iptables= pueden requerir =--cap-add=NET_ADMIN= y
+  =--cap-add=NET_RAW=.
+- No se debe usar la contraseña de ejemplo en producción.
+- La imagen está pensada para laboratorio; revisa las variables de seguridad
+  de MariaDB antes de exponerla.

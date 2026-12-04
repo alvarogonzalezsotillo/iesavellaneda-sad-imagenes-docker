@@ -1,0 +1,6 @@
+# Transcripciones internas del agente
+.agent-shell/
+
+# Artefactos locales
+*.log
+*.patch
