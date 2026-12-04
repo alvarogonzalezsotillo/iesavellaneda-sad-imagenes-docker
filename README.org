@@ -121,7 +121,7 @@ curl -x http://127.0.0.1:3128 http://example.com/
 
 * Capacidades y seguridad
 
-- =iptables=, =nft=, =tcpdump= y =mtr= necesitan capacidades adicionales.
+- =iptables=, =tcpdump= y =mtr= necesitan capacidades adicionales.
   Añade =--cap-add=NET_ADMIN= y/o =--cap-add=NET_RAW= al ejecutar el contenedor.
 - Para usar una imagen como router hace falta habilitar el reenvío de paquetes:
 

@@ -15,7 +15,7 @@ tiempo, poder diagnosticar la red desde el propio contenedor (=ping=, =dig=,
 Incluye, entre otras:
 
 - =tcpdump=, =nmap=, =iftop=, =nethogs=
-- =iptables=, =nft=, =conntrack=
+- =iptables=, =conntrack=
 - =ip=, =ifconfig=, =netstat=, =arping=
 - =ping=, =tracepath=, =traceroute=, =mtr=, =fping=
 - =dig=, =nslookup=, =host=, =drill=, =whois=

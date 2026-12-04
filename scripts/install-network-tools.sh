@@ -41,7 +41,6 @@ apt-get install -y --no-install-recommends \
     net-tools \
     netcat-openbsd \
     nethogs \
-    nftables \
     nmap \
     openssh-client \
     procps \
@@ -67,7 +66,6 @@ cat > /etc/profile.d/redes.sh <<'EOF'
 alias ll='ls -alF'
 alias netstat='netstat -tulpen'
 alias iptables-l='iptables -L -n -v --line-numbers'
-alias nft-l='nft list ruleset'
 EOF
 
 chmod 0644 /etc/profile.d/redes.sh

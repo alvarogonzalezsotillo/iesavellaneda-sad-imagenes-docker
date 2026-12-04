@@ -10,14 +10,14 @@ Su objetivo es servir como:
 
 - *Cliente de pruebas*: ejecutar desde ella =ping=, =curl=, =dig=, =nc=, etc.
 - *Router*: reenviar tráfico entre redes de Docker con =ip_forward=.
-- *Firewall*: aplicar reglas con =iptables= o =nft=.
+- *Firewall*: aplicar reglas con =iptables=
 
 * Herramientas incluidas
 
 | Área              | Comandos / paquetes                                            |
 |-------------------+----------------------------------------------------------------|
 | Captura           | =tcpdump=, =nmap=, =iftop=, =nethogs=                          |
-| Firewall          | =iptables=, =nft=, =conntrack=                                 |
+| Firewall          | =iptables=, =conntrack=                                 |
 | Direcciones       | =ip=, =ifconfig=, =netstat=, =route=, =arp=, =arping=          |
 | Diagnóstico       | =ping=, =tracepath=, =traceroute=, =mtr=, =fping=              |
 | DNS               | =dig=, =nslookup=, =host=, =drill=, =whois=                    |
