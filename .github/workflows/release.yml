@@ -1,0 +1,34 @@
+# Construye y publica las imágenes cuando se sube una etiqueta "release-*".
+#
+# El login en ghcr.io se hace en el workflow porque build.sh no lo hace.
+name: Publicar imágenes
+
+on:
+  push:
+    tags:
+      - 'release-*'
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publicar:
+    name: Construir y publicar
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Autenticar Docker en GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Construir y publicar
+        env:
+          TAG: ${{ github.ref_name }}
+        run: ./build.sh --push

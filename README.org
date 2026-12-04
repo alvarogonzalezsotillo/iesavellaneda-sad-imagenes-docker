@@ -100,6 +100,17 @@ Por defecto =<tag>= es =latest=. Para publicar una versión concreta:
 make TAG=2026-12-04 publish
 #+end_src
 
+** Publicación automática con etiquetas
+
+El workflow =.github/workflows/release.yml= se ejecuta al subir una etiqueta que empiece por =release-=:
+
+#+begin_src sh
+git tag release-2026-12-04
+git push github release-2026-12-04
+#+end_src
+
+El workflow autentica Docker contra =ghcr.io= con =GITHUB_TOKEN= y ejecuta =./build.sh --push=. Las imágenes se publican con el nombre completo de la etiqueta de Git como etiqueta de imagen, por ejemplo =debian-redes:release-2026-12-04=.
+
 La primera vez que se sube un paquete, GitHub lo crea como *privado*. Si las imágenes deben ser públicas, cambia la visibilidad del paquete desde la web de GitHub: /Packages → nombre del paquete → Package settings → Danger Zone/.
 
 * Uso rápido
