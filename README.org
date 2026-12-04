@@ -16,6 +16,16 @@ Las imágenes se publican en *GitHub Container Registry* (=ghcr.io=) y se constr
 | =mariadb-redes=  | =mariadb:11.4=      | 3306   | Servidor MariaDB con las mismas utilidades de red   |
 | =squid-redes=    | =debian:bookworm-slim= | 3128 | Proxy Squid con las mismas utilidades de red        |
 
+* Documentación de cada imagen
+
+La documentación detallada de cada imagen está en su propio =readme.org=:
+
+- [[./debian-redes/readme.org][debian-redes]]: cliente de pruebas, router y firewall.
+- [[./mariadb-redes/readme.org][mariadb-redes]]: servidor MariaDB con las utilidades de red.
+- [[./squid-redes/readme.org][squid-redes]]: proxy Squid con las utilidades de red.
+
+GitHub Container Registry muestra este README en la página de todos los paquetes del repositorio; por eso aquí se enlaza la documentación específica de cada imagen.
+
 * Requisitos
 
 - Docker (o un motor compatible).
