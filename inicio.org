@@ -1,0 +1,23 @@
+- Crea un proyecto que cree varias imágenes de docker.
+- Este proyecto está alojado en github.
+- Las imágenes se publicarán en el registro de github.
+- Cada imagen estará en un directorio, con un readme.org que explica lo que hace
+- En el directorio raíz del repositorio, un makefile o similar para construir todas las imágenes, y se publican en gihub usando el comando "gh"
+- No tienes permiso para usar "gh", pero escribe igualmente los scripts necesarios sin probarlos. Los probará un humano con permisos.  
+
+
+
+* Imagen debian-redes
+- Imagen basada en debian, con utilidades básicas de monitorización y configuración de redes.
+- Objetivo: servir de clientes de prueba, routers y firewalls
+- Incluye:
+  - tcpdump, iptables, ping, mtr, tracert, ip, dig, netcat, socat
+  - y otras herramientas básicas de configuración y diagnóstico de red
+
+* Imagen mariadb-redes
+- Basada en servidor de mariadb
+- Con las mismas utilidades de redes que debian-redes
+
+* Imagen squid-redes
+- Basada en el proxy squid
+- Con las mismas utilidades que debian-redes  
