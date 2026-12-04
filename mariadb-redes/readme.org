@@ -3,12 +3,9 @@
 
 * Descripción
 
-Imagen basada en el servidor oficial =mariadb:11.4= a la que se añaden las
-mismas utilidades de red que =debian-redes=.
+Imagen basada en el servidor oficial =mariadb:11.4= a la que se añaden las mismas utilidades de red que =debian-redes=.
 
-Sirve para montar un servidor de base de datos en las prácticas y, al mismo
-tiempo, poder diagnosticar la red desde el propio contenedor (=ping=, =dig=,
-=tcpdump=, =nc=, etc.).
+Sirve para montar un servidor de base de datos en las prácticas y, al mismo tiempo, poder diagnosticar la red desde el propio contenedor (=ping=, =dig=, =tcpdump=, =nc=, etc.).
 
 * Herramientas de red
 
@@ -30,8 +27,7 @@ Desde la raíz del repositorio:
 make build-mariadb-redes
 #+end_src
 
-El resultado se etiqueta como =mariadb-redes:latest= y como
-=ghcr.io/<propietario>/<repositorio>/mariadb-redes:latest=.
+El resultado se etiqueta como =mariadb-redes:latest= y como =ghcr.io/<propietario>/<repositorio>/mariadb-redes:latest=.
 
 * Uso
 
@@ -95,9 +91,7 @@ Se mantienen las variables de la imagen oficial de MariaDB. Las más usadas:
 
 * Diagnóstico de red
 
-Al estar basada en MariaDB, el contenedor conserva el =ENTRYPOINT= oficial
-(=docker-entrypoint.sh=) y arranca =mariadbd=. Las herramientas de red se
-pueden usar con =docker exec=:
+Al estar basada en MariaDB, el contenedor conserva el =ENTRYPOINT= oficial (=docker-entrypoint.sh=) y arranca =mariadbd=. Las herramientas de red se pueden usar con =docker exec=:
 
 #+begin_src sh
 docker exec -it mariadb-redes ping -c 4 8.8.8.8
@@ -107,8 +101,6 @@ docker exec -it mariadb-redes tcpdump -i eth0 -nn port 3306
 
 * Notas
 
-- =tcpdump= y =iptables= pueden requerir =--cap-add=NET_ADMIN= y
-  =--cap-add=NET_RAW=.
+- =tcpdump= y =iptables= pueden requerir =--cap-add=NET_ADMIN= y =--cap-add=NET_RAW=.
 - No se debe usar la contraseña de ejemplo en producción.
-- La imagen está pensada para laboratorio; revisa las variables de seguridad
-  de MariaDB antes de exponerla.
+- La imagen está pensada para laboratorio; revisa las variables de seguridad de MariaDB antes de exponerla.

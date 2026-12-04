@@ -3,8 +3,7 @@
 
 * Descripción
 
-Imagen basada en =debian:bookworm-slim= con utilidades básicas de
-monitorización, diagnóstico y configuración de redes.
+Imagen basada en =debian:bookworm-slim= con utilidades básicas de monitorización, diagnóstico y configuración de redes.
 
 Su objetivo es servir como:
 
@@ -24,8 +23,7 @@ Su objetivo es servir como:
 | Puertos / tráfico | =nc=, =socat=, =telnet=, =iperf3=, =curl=, =wget=              |
 | Utilidades        | =jq=, =less=, =nano=, =vim=, =rsync=, =ssh=, =ps=, =top=       |
 
-=tracert= no existe como comando nativo en Linux; la imagen incluye un alias
-global a =traceroute=.
+=tracert= no existe como comando nativo en Linux; la imagen incluye un alias global a =traceroute=.
 
 * Construcción
 
@@ -35,8 +33,7 @@ Desde la raíz del repositorio:
 make build-debian-redes
 #+end_src
 
-El resultado se etiqueta como =debian-redes:latest= y como
-=ghcr.io/<propietario>/<repositorio>/debian-redes:latest=.
+El resultado se etiqueta como =debian-redes:latest= y como =ghcr.io/<propietario>/<repositorio>/debian-redes:latest=.
 
 También se puede construir directamente:
 
@@ -93,9 +90,6 @@ iptables -L -n -v --line-numbers
 
 * Notas
 
-- Los cambios de red (=ip addr add=, =iptables=, etc.) se pierden al destruir
-  el contenedor. Para conservarlos, crea una imagen derivada o monta un script
-  de arranque.
-- =tcpdump= y =mtr= pueden necesitar =--cap-add=NET_RAW= o ejecutarse como
-  =root= dentro del contenedor.
+- Los cambios de red (=ip addr add=, =iptables=, etc.) se pierden al destruir el contenedor. Para conservarlos, crea una imagen derivada o monta un script de arranque.
+- =tcpdump= y =mtr= pueden necesitar =--cap-add=NET_RAW= o ejecutarse como =root= dentro del contenedor.
 - El contenedor arranca =/bin/bash= por defecto.

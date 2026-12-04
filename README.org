@@ -4,12 +4,9 @@
 
 * Descripción
 
-Colección de imágenes de Docker pensadas para las prácticas de redes. Cada
-imagen vive en su propio directorio, con un =readme.org= que describe su
-contenido y su uso.
+Colección de imágenes de Docker pensadas para las prácticas de redes. Cada imagen vive en su propio directorio, con un =readme.org= que describe su contenido y su uso.
 
-Las imágenes se publican en *GitHub Container Registry* (=ghcr.io=) y se
-construyen desde un =Makefile= común en la raíz del repositorio.
+Las imágenes se publican en *GitHub Container Registry* (=ghcr.io=) y se construyen desde un =Makefile= común en la raíz del repositorio.
 
 * Imágenes
 
@@ -24,8 +21,7 @@ construyen desde un =Makefile= común en la raíz del repositorio.
 - Docker (o un motor compatible).
 - GNU Make.
 - [[https://cli.github.com/][GitHub CLI]] (=gh=) autenticado, para publicar en el registro.
-- Permiso para escribir paquetes en GitHub. Si el token de =gh= no tiene los
-  permisos necesarios, ejecuta:
+- Permiso para escribir paquetes en GitHub. Si el token de =gh= no tiene los permisos necesarios, ejecuta:
 
   #+begin_src sh
   gh auth refresh -h github.com -s write:packages,read:packages
@@ -53,16 +49,13 @@ Ver los nombres completos que tendrán las imágenes en el registro:
 make images
 #+end_src
 
-El =Makefile= deduce =<propietario>/<repositorio>= del remoto de git
-(=github= por defecto) y usa el registro =ghcr.io=. Se puede cambiar sin
-editar el archivo:
+El =Makefile= deduce =<propietario>/<repositorio>= del remoto de git (=github= por defecto) y usa el registro =ghcr.io=. Se puede cambiar sin editar el archivo:
 
 #+begin_src sh
 make IMAGE_NAMESPACE=otro-usuario/otro-repo TAG=2026-12-04 build
 #+end_src
 
-El motor de contenedores es =docker= por defecto, pero se puede cambiar (por
-ejemplo, si se usa Podman):
+El motor de contenedores es =docker= por defecto, pero se puede cambiar (por ejemplo, si se usa Podman):
 
 #+begin_src sh
 make DOCKER=podman build
@@ -70,9 +63,7 @@ make DOCKER=podman build
 
 * Publicación en GitHub Container Registry
 
-El comando =gh= no tiene un subcomando para subir imágenes al registro; lo que
-hace el =Makefile= es usar la sesión de =gh= para autenticar Docker contra
-=ghcr.io= y después subir las imágenes con =docker push=. El flujo completo es:
+El comando =gh= no tiene un subcomando para subir imágenes al registro; lo que hace el =Makefile= es usar la sesión de =gh= para autenticar Docker contra =ghcr.io= y después subir las imágenes con =docker push=. El flujo completo es:
 
 #+begin_src sh
 make login     # docker login ghcr.io usando el token de gh
@@ -99,9 +90,7 @@ Por defecto =<tag>= es =latest=. Para publicar una versión concreta:
 make TAG=2026-12-04 publish
 #+end_src
 
-La primera vez que se sube un paquete, GitHub lo crea como *privado*. Si las
-imágenes deben ser públicas, cambia la visibilidad del paquete desde la web de
-GitHub: /Packages → nombre del paquete → Package settings → Danger Zone/.
+La primera vez que se sube un paquete, GitHub lo crea como *privado*. Si las imágenes deben ser públicas, cambia la visibilidad del paquete desde la web de GitHub: /Packages → nombre del paquete → Package settings → Danger Zone/.
 
 * Uso rápido
 
@@ -121,8 +110,7 @@ curl -x http://127.0.0.1:3128 http://example.com/
 
 * Capacidades y seguridad
 
-- =iptables=, =tcpdump= y =mtr= necesitan capacidades adicionales.
-  Añade =--cap-add=NET_ADMIN= y/o =--cap-add=NET_RAW= al ejecutar el contenedor.
+- =iptables=, =tcpdump= y =mtr= necesitan capacidades adicionales. Añade =--cap-add=NET_ADMIN= y/o =--cap-add=NET_RAW= al ejecutar el contenedor.
 - Para usar una imagen como router hace falta habilitar el reenvío de paquetes:
 
   #+begin_src sh
@@ -130,9 +118,7 @@ curl -x http://127.0.0.1:3128 http://example.com/
     --sysctl net.ipv4.ip_forward=1 debian-redes:latest
   #+end_src
 
-- Estas imágenes están pensadas para laboratorios y pruebas. Revisa la
-  configuración (por ejemplo, las ACL de Squid) antes de usarlas en entornos
-  reales.
+- Estas imágenes están pensadas para laboratorios y pruebas. Revisa la configuración (por ejemplo, las ACL de Squid) antes de usarlas en entornos reales.
 
 * Estructura del repositorio
 

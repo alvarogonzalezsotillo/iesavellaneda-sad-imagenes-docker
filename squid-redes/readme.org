@@ -3,19 +3,16 @@
 
 * Descripción
 
-Imagen basada en Debian con el proxy [[http://www.squid-cache.org/][Squid]] y las mismas utilidades de red que
-=debian-redes=.
+Imagen basada en Debian con el proxy [[http://www.squid-cache.org/][Squid]] y las mismas utilidades de red que =debian-redes=.
 
-Permite montar un proxy HTTP/HTTPS de laboratorio y comprobar el tráfico desde
-el propio contenedor o desde los clientes de pruebas.
+Permite montar un proxy HTTP/HTTPS de laboratorio y comprobar el tráfico desde el propio contenedor o desde los clientes de pruebas.
 
 * Contenido
 
 - Servidor =squid= escuchando en el puerto =3128=.
 - Configuración en =/etc/squid/squid.conf=.
 - Caché en =/var/spool/squid= y registros en =/var/log/squid=.
-- Utilidades de red de =debian-redes= (=tcpdump=, =nmap=, =dig=, =nc=,
-  =iptables=, =mtr=, etc.).
+- Utilidades de red de =debian-redes= (=tcpdump=, =nmap=, =dig=, =nc=, =iptables=, =mtr=, etc.).
 - =HEALTHCHECK= que comprueba que el puerto =3128= está abierto.
 
 * Construcción
@@ -26,8 +23,7 @@ Desde la raíz del repositorio:
 make build-squid-redes
 #+end_src
 
-El resultado se etiqueta como =squid-redes:latest= y como
-=ghcr.io/<propietario>/<repositorio>/squid-redes:latest=.
+El resultado se etiqueta como =squid-redes:latest= y como =ghcr.io/<propietario>/<repositorio>/squid-redes:latest=.
 
 * Uso
 
@@ -71,9 +67,7 @@ docker run --rm -d --name squid-redes \
 
 * Configuración
 
-La configuración incluida permite el acceso desde redes privadas
-(=127.0.0.0/8=, =10.0.0.0/8=, =172.16.0.0/12= y =192.168.0.0/16=), que son
-las que usan habitualmente las redes de Docker.
+La configuración incluida permite el acceso desde redes privadas (=127.0.0.0/8=, =10.0.0.0/8=, =172.16.0.0/12= y =192.168.0.0/16=), que son las que usan habitualmente las redes de Docker.
 
 Las reglas principales son:
 
@@ -84,20 +78,12 @@ http_access allow localnet
 http_access deny all
 #+end_src
 
-Si necesitas permitir otros rangos, añade una línea =acl localnet src ...=. Si
-el proxy debe ser abierto (por ejemplo, para una práctica controlada), se
-puede cambiar la última regla por =http_access allow all=, pero revisa antes
-las implicaciones de seguridad.
+Si necesitas permitir otros rangos, añade una línea =acl localnet src ...=. Si el proxy debe ser abierto (por ejemplo, para una práctica controlada), se puede cambiar la última regla por =http_access allow all=, pero revisa antes las implicaciones de seguridad.
 
-El archivo de configuración se puede sustituir montándolo como volumen en
-=/etc/squid/squid.conf=. También se puede indicar otra ruta con la variable
-=SQUID_CONF=.
+El archivo de configuración se puede sustituir montándolo como volumen en =/etc/squid/squid.conf=. También se puede indicar otra ruta con la variable =SQUID_CONF=.
 
 * Notas
 
-- Squid se ejecuta como el usuario =proxy=; el entrypoint ajusta los permisos
-  de la caché y de los registros al arrancar.
-- El contenedor no está pensado para exponerse directamente a Internet sin
-  autenticación ni ACLs adecuadas.
-- Para analizar el tráfico, añade =--cap-add=NET_ADMIN --cap-add=NET_RAW= y usa
-  =tcpdump= dentro del contenedor.
+- Squid se ejecuta como el usuario =proxy=; el entrypoint ajusta los permisos de la caché y de los registros al arrancar.
+- El contenedor no está pensado para exponerse directamente a Internet sin autenticación ni ACLs adecuadas.
+- Para analizar el tráfico, añade =--cap-add=NET_ADMIN --cap-add=NET_RAW= y usa =tcpdump= dentro del contenedor.
