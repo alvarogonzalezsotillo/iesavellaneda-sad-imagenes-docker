@@ -1,5 +1,3 @@
-# syntax=docker/dockerfile:1
-
 FROM docker.io/library/mariadb:11.4
 
 LABEL org.opencontainers.image.title="mariadb-redes" \
