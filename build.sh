@@ -169,6 +169,7 @@ for image in "${selected[@]}"; do
     build_args=(
         build
         --file "${image}/Dockerfile"
+        --progress=plain
         --tag "$full_name"
         --tag "$local_name"
         --label "org.opencontainers.image.title=${image}"

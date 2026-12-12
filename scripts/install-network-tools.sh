@@ -1,71 +1,125 @@
-#!/bin/sh
+#!/bin/sh -x
 # Instala las utilidades comunes de red de las imágenes del proyecto.
 #
 # Uso:
 #   install-network-tools.sh [paquetes adicionales...]
 #
-# Está pensado para ejecutarse durante el `docker build` sobre una base
-# Debian/Ubuntu. Los paquetes adicionales se pasan a apt-get, por ejemplo:
-#   install-network-tools.sh squid
+# Detecta automáticamente la distribución y utiliza su gestor de paquetes:
+#   - Debian/Ubuntu: apt-get
+#   - Alpine: apk
+#
+# Los paquetes adicionales se pasan al gestor de paquetes correspondiente.
+#
 set -eu
-
-export DEBIAN_FRONTEND=noninteractive
 
 extra_packages="$*"
 
-apt-get update
+# Detectar distribución.
+if [ -f /etc/os-release ]; then
+    . /etc/os-release
+else
+    echo "Error: no se puede detectar el sistema operativo (/etc/os-release)." >&2
+    exit 1
+fi
 
-# Se instalan solo las dependencias necesarias: son imágenes de laboratorio,
-# no servidores de producción.
-# shellcheck disable=SC2086
-apt-get install -y --no-install-recommends \
-    bind9-dnsutils \
-    bridge-utils \
-    ca-certificates \
-    conntrack \
-    curl \
-    ethtool \
-    fping \
-    iftop \
-    iperf3 \
-    iproute2 \
-    iptables \
-    iputils-arping \
-    iputils-ping \
-    iputils-tracepath \
-    jq \
-    ldnsutils \
-    less \
-    mtr-tiny \
-    nano \
-    net-tools \
-    netcat-openbsd \
-    nethogs \
-    nmap \
-    openssh-client \
-    procps \
-    rsync \
-    socat \
-    tcpdump \
-    telnet \
-    traceroute \
-    vim-tiny \
-    wget \
-    whois \
-    ${extra_packages}
+install_debian() {
+    export DEBIAN_FRONTEND=noninteractive
 
-rm -rf /var/lib/apt/lists/*
+    apt-get update
 
-# "tracert" es el nombre habitual en Windows; en Linux el comando equivalente
-# es "traceroute". Se deja un alias global para facilitar las pruebas.
-ln -sf /usr/bin/traceroute /usr/local/bin/tracert
+    # shellcheck disable=SC2086
+    apt-get install -y --no-install-recommends \
+        bind9-dnsutils \
+        bridge-utils \
+        ca-certificates \
+        conntrack \
+        curl \
+        ethtool \
+        fping \
+        iftop \
+        iperf3 \
+        iproute2 \
+        iptables \
+        iputils-arping \
+        iputils-ping \
+        iputils-tracepath \
+        jq \
+        ldnsutils \
+        less \
+        mtr-tiny \
+        nano \
+        net-tools \
+        netcat-openbsd \
+        nethogs \
+        nmap \
+        openssh-client \
+        procps \
+        rsync \
+        socat \
+        tcpdump \
+        telnet \
+        traceroute \
+        vim-tiny \
+        wget \
+        whois \
+        ${extra_packages}
 
-# Alias y atajos útiles para las sesiones interactivas.
-cat > /etc/profile.d/redes.sh <<'EOF'
-# Utilidades de red del proyecto iesavellaneda-sad-imagenes-docker
-alias ll='ls -alF'
-alias netstat='netstat -tulpen'
-alias iptables-l='iptables -L -n -v --line-numbers'
-EOF
+    rm -rf /var/lib/apt/lists/*
+}
 
-chmod 0644 /etc/profile.d/redes.sh
+install_alpine() {
+    apk update
+
+    # Algunos paquetes tienen nombres diferentes en Alpine.
+    # shellcheck disable=SC2086
+    apk add --no-cache \
+        bind-tools \
+        bridge-utils \
+        ca-certificates \
+        conntrack-tools \
+        curl \
+        ethtool \
+        fping \
+        iftop \
+        iperf3 \
+        iproute2 \
+        iptables \
+        iputils \
+        jq \
+        ldns \
+        less \
+        mtr \
+        nano \
+        net-tools \
+        netcat-openbsd \
+        nethogs \
+        nmap \
+        openssh-client \
+        procps \
+        rsync \
+        socat \
+        tcpdump \
+        busybox-extras \
+        traceroute \
+        vim \
+        wget \
+        whois \
+        ${extra_packages}
+}
+
+case "${ID:-}" in
+    debian|ubuntu)
+        echo "Distribución detectada: ${PRETTY_NAME:-$ID}"
+        install_debian
+        ;;
+    alpine)
+        echo "Distribución detectada: ${PRETTY_NAME:-Alpine}"
+        install_alpine
+        ;;
+    *)
+        echo "Error: distribución no soportada: ${ID:-desconocida}" >&2
+        exit 1
+        ;;
+esac
+
+echo "Instalación de utilidades de red completada."
